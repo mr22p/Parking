@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avtoturargoh nazorati</title>
+<meta name="claude:search" content="Avtoturargoh nazorati ilovasi (parking management). Mashinani kiritish, joylar xaritasida kuzatish, chiqishda toʻlovni hisoblash va tarixni koʻrish mumkin.">
+<style>
+:root{color-scheme:light;--bg:#e9ecee;--card:#fff;--ink:#17212b;--mut:#5b6873;--lot:#38424c;--line:#f2c230;--blue:#1257a8;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11161b;--card:#1c242c;--ink:#e8edf1;--mut:#9aa7b2;--lot:#283038;--blue:#3d82d6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11161b;--card:#1c242c;--ink:#e8edf1;--mut:#9aa7b2;--lot:#283038;--blue:#3d82d6}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:20px 16px}
+h1{font-size:1.7rem;margin:0}h2{font-size:1.1rem;margin:24px 0 8px}
+p{margin:4px 0 16px;color:var(--mut)}
+form,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit;padding:10px 12px;border-radius:6px;border:2px solid var(--mut);background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+.main{background:var(--blue);border-color:var(--blue);color:var(--on)}
+#plate{flex:1;min-width:180px;text-transform:uppercase;font-weight:700;letter-spacing:.08em}
+#msg{min-height:1.5em;margin:8px 0;color:var(--ink)}
+#lot{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0;background:var(--lot);padding:12px;border-radius:8px}
+.spot{height:84px;border:0;border-left:3px solid var(--line);border-right:3px solid var(--line);border-radius:0;background:none;color:#fff;margin:6px 0}
+.spot b{display:block;background:#fff;color:#111;border:2px solid #111;border-radius:4px;font-size:.85rem;padding:2px}
+.spot:disabled{opacity:.6;cursor:default}
+#out{background:var(--card);border:3px solid var(--blue);border-radius:8px;padding:12px;margin:12px 0}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bg);white-space:nowrap}
+#rate{width:120px}
+</style>
+</head>
+<body>
+<main>
+<h1>Avtoturargoh nazorati</h1>
+<p id="stat"></p>
+<form id="f">
+<input id="plate" placeholder="01 A 123 BC" aria-label="Davlat raqami" maxlength="12" autocomplete="off">
+<button class="main">Mashinani kiritish</button>
+</form>
+<div id="msg" role="status"></div>
+<div id="lot"></div>
+<div id="out" hidden></div>
+<h2>Tarif</h2>
+<div class="bar"><input id="rate" type="number" min="0" step="500" aria-label="Soatlik tarif"> soʻm / soat (boshlangan soat toʻliq hisoblanadi)</div>
+<h2>Chiqib ketgan mashinalar</h2>
+<div class="wrap"><table><thead><tr><th>Raqam</th><th>Kirdi</th><th>Chiqdi</th><th>Toʻlov</th></tr></thead><tbody id="hist"></tbody></table></div>
+</main>
+<script>
+const N=24,KEY='parking-v1',$=id=>document.getElementById(id);
+let s={rate:5000,spots:Array(N).fill(null),hist:[]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.spots)s=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const time=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const money=n=>n.toLocaleString('ru-RU')+' soʻm';
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function draw(){
+  const busy=s.spots.filter(Boolean).length,today=new Date().toDateString();
+  const sum=s.hist.filter(h=>new Date(h.out).toDateString()===today).reduce((a,h)=>a+h.fee,0);
+  $('stat').textContent=`Boʻsh joylar: ${N-busy} / ${N}. Bugungi tushum: ${money(sum)}`;
+  $('lot').innerHTML=s.spots.map((c,i)=>`<button class="spot" data-i="${i}" ${c?'':'disabled'}>${i+1}-joy${c?`<b>${esc(c.plate)}</b>`:'<br>boʻsh'}</button>`).join('');
+  $('hist').innerHTML=s.hist.slice(0,30).map(h=>`<tr><td>${esc(h.plate)}</td><td>${time(h.in)}</td><td>${time(h.out)}</td><td>${money(h.fee)}</td></tr>`).join('')||'<tr><td colspan="4">Hali hech kim chiqmadi.</td></tr>';
+  $('rate').value=s.rate;
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const plate=$('plate').value.trim().toUpperCase().replace(/\s+/g,' '),i=s.spots.indexOf(null);
+  let m;
+  if(!plate)m='Davlat raqamini yozing.';
+  else if(s.spots.some(c=>c&&c.plate===plate))m='Bu mashina allaqachon turargohda.';
+  else if(i<0)m='Boʻsh joy yoʻq.';
+  else{s.spots[i]={plate,in:Date.now()};m=`${plate} ${i+1}-joyga qoʻyildi.`;$('plate').value='';save();draw()}
+  $('msg').textContent=m;
+};
+$('lot').onclick=e=>{
+  const b=e.target.closest('.spot');if(!b)return;
+  const i=+b.dataset.i,c=s.spots[i];if(!c)return;
+  const out=Date.now(),fee=Math.max(1,Math.ceil((out-c.in)/36e5))*s.rate,box=$('out');
+  box.hidden=false;
+  box.innerHTML=`<p>${esc(c.plate)}, ${i+1}-joy. Kirgan vaqti: ${time(c.in)}. Toʻlov: <strong>${money(fee)}</strong></p><div class="bar"><button class="main" id="pay">Toʻlandi, chiqarish</button><button id="no">Bekor qilish</button></div>`;
+  $('no').onclick=()=>box.hidden=true;
+  $('pay').onclick=()=>{s.spots[i]=null;s.hist.unshift({plate:c.plate,in:c.in,out,fee});box.hidden=true;$('msg').textContent=`${c.plate} chiqarildi.`;save();draw()};
+  box.scrollIntoView({block:'nearest'});
+};
+$('rate').onchange=e=>{s.rate=Math.max(0,+e.target.value||0);$('out').hidden=true;save();draw()};
+draw();
+</script>
+</body>
+</html>
