@@ -46,11 +46,34 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--edge);white-space:nowrap}
 .rate{width:130px}
 @media (max-width:640px){.lot{grid-template-columns:repeat(3,1fr)}}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);max-width:1200px;margin:auto}
+nav{display:flex;flex-direction:column;gap:6px;padding:20px 8px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:11px 14px;border-radius:8px}
+nav a.on{background:var(--blue);color:#fff}
+header h1{flex:1}
+.timer{font-size:.8rem;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+.spot{height:156px}
+.car{transition:transform .5s,opacity .5s}
+.enter .car{animation:in .7s ease-out}
+.leave .car{transform:translateY(-70px);opacity:0}
+@keyframes in{from{transform:translateY(70px);opacity:0}}
+.bars{display:flex;align-items:flex-end;gap:8px;height:230px}
+.bars div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.8rem}
+.bars i{display:block;background:var(--blue);border-radius:6px 6px 0 0}
+.ring{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;margin:auto}
+.ring span{width:120px;height:120px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 2.2rem 'Barlow Condensed',sans-serif}
+@media (prefers-reduced-motion:reduce){ .car{animation:none!important;transition:none} }
+@media (max-width:760px){ .app{display:block} nav{flex-direction:row;overflow-x:auto;position:static;padding:10px 16px 0} }
+body[data-role=guard] .admin{display:none}
+a{color:inherit}
 </style>
 </head>
-<body>
+<body data-role="{{ role }}">
+<div class="app">
+<nav id="nav"><a href="#joylar">Joylar</a><a href="#tarix">Tarix</a><a href="#statistika">Statistika</a><a href="#sozlamalar">Sozlamalar</a><a href="/logout">Chiqish</a></nav>
 <main>
 <header><div class="sign">P</div><h1>Avtoturargoh nazorati</h1></header>
+<section id="p-joylar">
 <div class="stats">
 <div class="stat"><span class="num" id="free"></span><span>boʻsh joy</span></div>
 <div class="stat"><span class="num" id="busy"></span><span>band joy</span></div>
@@ -65,53 +88,123 @@ th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--edge);whit
 <h2>Joylar</h2>
 <div id="lot" class="lot"></div>
 <div id="out" class="panel" hidden></div>
+</section>
+<section id="p-sozlamalar">
+<h2>Ko‘rinish</h2>
+<div class="row"><button id="light">Kunduzgi rejim</button><button id="dark">Tungi rejim</button></div>
+<div class="admin">
 <h2>Tarif</h2>
-<div class="row"><input id="rate" class="rate" type="number" min="0" step="500" aria-label="Soatlik tarif"><span>soʻm / soat (boshlangan soat toʻliq hisoblanadi)</span></div>
+<div class="row"><label>Kunduzi, soatiga <input id="day" class="rate" type="number" min="0"></label><label>Tunda (22:00–06:00) <input id="night" class="rate" type="number" min="0"></label><label>Bepul daqiqa <input id="freemin" class="rate" type="number" min="0"></label><button class="primary" id="savetar">Tarifni saqlash</button></div>
+<h2>Abonement</h2>
+<div class="row"><input id="subplate" placeholder="Davlat raqami"><input id="subuntil" type="date" aria-label="Amal qilish muddati"><button class="primary" id="savesub">Abonement qo‘shish</button></div>
+<div id="subs"></div>
+</div>
+</section>
+<section id="p-tarix">
 <h2>Chiqib ketgan mashinalar</h2>
-<div class="scroll"><table><thead><tr><th>Raqam</th><th>Kirdi</th><th>Chiqdi</th><th>Toʻlov</th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="row admin" style="margin-bottom:10px"><a href="/export/day">Bugungi hisobot (Excel)</a><a href="/export/month">Oylik hisobot (Excel)</a></div>
+<div class="scroll"><table><thead><tr><th>Raqam</th><th>Kirdi</th><th>Chiqdi</th><th>Toʻlov</th><th>Chek</th></tr></thead><tbody id="hist"></tbody></table></div>
+</section>
+<section id="p-statistika">
+<h2>Oxirgi 7 kunlik tushum (ming soʻm)</h2>
+<div class="panel"><div id="bars" class="bars"></div></div>
+<h2>Hozirgi bandlik</h2>
+<div class="panel"><div id="ring" class="ring"><span id="pct"></span></div></div>
+</section>
 </main>
+</div>
 <script>
-const N=24,KEY='parking-v1',$=id=>document.getElementById(id);
-let s={rate:5000,spots:Array(N).fill(null),hist:[]};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.spots)s=d}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const $=id=>document.getElementById(id);
 const time=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const money=n=>n.toLocaleString('ru-RU')+' soʻm';
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const colors=['#e4574c','#3b8ee0','#e8edf1','#35b37e','#f08a24'];
-function draw(){
-  const busy=s.spots.filter(Boolean).length,today=new Date().toDateString(),q=$('find').value.trim().toUpperCase();
-  $('free').textContent=N-busy;
-  $('busy').textContent=busy;
-  $('sum').textContent=money(s.hist.filter(h=>new Date(h.out).toDateString()===today).reduce((a,h)=>a+h.fee,0));
-  $('lot').innerHTML=s.spots.map((c,i)=>c
-    ?`<button class="spot ${q&&c.plate.includes(q)?'found':''}" data-i="${i}"><span>${i+1}</span><span class="car" style="background:${colors[i%5]}"></span><span class="plate">${esc(c.plate)}</span></button>`
-    :`<button class="spot" disabled><span>${i+1}</span><span class="free">boʻsh</span></button>`).join('');
-  $('hist').innerHTML=s.hist.slice(0,30).map(h=>`<tr><td><span class="plate" style="display:inline-block">${esc(h.plate)}</span></td><td>${time(h.in)}</td><td>${time(h.out)}</td><td>${money(h.fee)}</td></tr>`).join('')||'<tr><td colspan="4">Hali hech kim chiqmadi.</td></tr>';
-  $('rate').value=s.rate;
+let S=null,fresh=-1,skew=0;
+async function api(url,body){
+  try{
+    const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+    if(r.redirected){location.href='/login';return}
+    const d=await r.json();
+    if(d.msg)$('msg').textContent=d.msg;
+    return r.ok?d:undefined;
+  }catch(e){$('msg').textContent='Server bilan aloqa yo‘q.'}
 }
-$('f').onsubmit=e=>{
+async function load(){
+  const d=await api('/api/state');
+  if(d){S=d;skew=d.now*1000-Date.now();draw()}
+}
+function draw(){
+  const q=$('find').value.trim().toUpperCase(),busy=S.cars.length;
+  $('free').textContent=S.spots-busy;
+  $('busy').textContent=busy;
+  $('sum').textContent=money(S.week[6].sum);
+  $('lot').innerHTML=[...Array(S.spots)].map((_,i)=>{
+    const c=S.cars.find(x=>x.spot===i);
+    return c?`<button class="spot ${i===fresh?'enter':''} ${q&&c.plate.includes(q)?'found':''}" data-i="${i}"><span>${i+1}</span><span class="car" style="background:${colors[i%5]}"></span><span class="plate">${esc(c.plate)}</span><span class="timer" data-t="${c.t_in*1000}" data-f="${c.fee}"></span></button>`
+    :`<button class="spot" disabled><span>${i+1}</span><span class="free">bo‘sh</span></button>`}).join('');
+  fresh=-1;
+  $('hist').innerHTML=S.hist.map(h=>`<tr><td>${esc(h.plate)}</td><td>${time(h.t_in*1000)}</td><td>${time(h.t_out*1000)}</td><td>${money(h.fee)}</td><td><a href="/receipt/${h.id}" target="_blank">Chek</a></td></tr>`).join('')||'<tr><td colspan="5">Hali hech kim chiqmadi.</td></tr>';
+  const max=Math.max(...S.week.map(w=>w.sum),1);
+  $('bars').innerHTML=S.week.map(w=>`<div><span>${w.sum/1000}</span><i style="height:${w.sum/max*75}%"></i><span>${w.label}</span></div>`).join('');
+  const pct=Math.round(busy/S.spots*100);
+  $('pct').textContent=pct+'%';
+  $('ring').style.background=`conic-gradient(var(--blue) ${pct}%,var(--edge) 0)`;
+  [['day','day'],['night','night'],['freemin','free']].forEach(([id,k])=>{if(document.activeElement!==$(id)&&!$(id).dataset.dirty)$(id).value=S.settings[k]});
+  $('subs').innerHTML=S.subs.map(x=>`<p>${esc(x.plate)}: ${x.until} gacha</p>`).join('');
+  tick();
+}
+function tick(){
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const sec=Math.max(0,Math.floor((Date.now()+skew-el.dataset.t)/1000));
+    el.innerHTML=[sec/3600,sec/60%60,sec%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')+'<br>'+money(+el.dataset.f);
+  });
+}
+$('f').onsubmit=async e=>{
   e.preventDefault();
-  const plate=$('plate').value.trim().toUpperCase().replace(/\s+/g,' '),i=s.spots.indexOf(null);
-  let m;
-  if(!plate)m='Davlat raqamini yozing.';
-  else if(s.spots.some(c=>c&&c.plate===plate))m='Bu mashina allaqachon turargohda.';
-  else if(i<0)m='Boʻsh joy yoʻq.';
-  else{s.spots[i]={plate,in:Date.now()};m=`${plate} ${i+1}-joyga qoʻyildi.`;$('plate').value='';save();draw()}
-  $('msg').textContent=m;
+  const d=await api('/api/in',{plate:$('plate').value});
+  if(d){fresh=d.spot;$('plate').value='';load()}
 };
 $('lot').onclick=e=>{
   const b=e.target.closest('[data-i]');if(!b)return;
-  const i=+b.dataset.i,c=s.spots[i],out=Date.now(),fee=Math.max(1,Math.ceil((out-c.in)/36e5))*s.rate,box=$('out');
+  const c=S.cars.find(x=>x.spot===+b.dataset.i),box=$('out');
+  if(!c)return;
   box.hidden=false;
-  box.innerHTML=`<p>${esc(c.plate)}, ${i+1}-joy. Kirgan vaqti: ${time(c.in)}. Toʻlov: <strong>${money(fee)}</strong></p><div class="row"><button class="primary" id="pay">Toʻlandi, chiqarish</button><button id="no">Bekor qilish</button></div>`;
+  box.innerHTML=`<p>${esc(c.plate)}, ${c.spot+1}-joy. To‘lov: <strong>${money(c.fee)}</strong></p><div class="row"><button class="primary" id="pay">To‘landi, chiqarish</button><button id="no">Bekor qilish</button></div>`;
   $('no').onclick=()=>box.hidden=true;
-  $('pay').onclick=()=>{s.spots[i]=null;s.hist.unshift({plate:c.plate,in:c.in,out,fee});box.hidden=true;$('msg').textContent=`${c.plate} chiqarildi.`;save();draw()};
+  $('pay').onclick=async()=>{
+    $('pay').disabled=true;
+    const d=await api('/api/out',{id:c.id});
+    if(!d){box.hidden=true;return load()}
+    box.innerHTML=`<a href="/receipt/${d.id}" target="_blank">Chekni ochish</a>`;
+    b.classList.add('leave');setTimeout(load,500);
+  };
   box.scrollIntoView({block:'nearest'});
 };
-$('find').oninput=draw;
-$('rate').onchange=e=>{s.rate=Math.max(0,+e.target.value||0);$('out').hidden=true;save();draw()};
-draw();
+$('find').oninput=()=>S&&draw();
+['day','night','freemin'].forEach(id=>$(id).oninput=()=>$(id).dataset.dirty=1);
+$('savetar').onclick=async()=>{
+  if(await api('/api/settings',{day:$('day').value,night:$('night').value,free:$('freemin').value})){
+    ['day','night','freemin'].forEach(id=>delete $(id).dataset.dirty);load()}
+  alert($('msg').textContent);
+};
+$('savesub').onclick=async()=>{
+  if(await api('/api/subs',{plate:$('subplate').value,until:$('subuntil').value}))load();
+  alert($('msg').textContent);
+};
+function route(){
+  const names=['joylar','tarix','statistika','sozlamalar'];
+  const cur=names.includes(location.hash.slice(1))?location.hash.slice(1):'joylar';
+  names.forEach(n=>$('p-'+n).hidden=n!==cur);
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+cur));
+}
+const theme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem('parking-theme',t)}catch(e){}};
+try{const t=localStorage.getItem('parking-theme');if(t)theme(t)}catch(e){}
+$('light').onclick=()=>theme('light');
+$('dark').onclick=()=>theme('dark');
+addEventListener('hashchange',route);
+setInterval(tick,1000);
+setInterval(load,5000);
+route();load();
 </script>
 </body>
 </html>
