@@ -4,49 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avtoturargoh nazorati</title>
-<meta name="claude:search" content="Avtoturargoh nazorati ilovasi (parking management). Mashinani kiritish, joylar xaritasida kuzatish, chiqishda toʻlovni hisoblash va tarixni koʻrish mumkin.">
+<meta name="claude:search" content="Avtoturargoh nazorati ilovasi (parking management). Mashinani kiritish, joylar xaritasida kuzatish va qidirish, chiqishda toʻlovni hisoblash. Asfalt maydoncha koʻrinishidagi dizayn.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#e9ecee;--card:#fff;--ink:#17212b;--mut:#5b6873;--lot:#38424c;--line:#f2c230;--blue:#1257a8;--on:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#11161b;--card:#1c242c;--ink:#e8edf1;--mut:#9aa7b2;--lot:#283038;--blue:#3d82d6}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#11161b;--card:#1c242c;--ink:#e8edf1;--mut:#9aa7b2;--lot:#283038;--blue:#3d82d6}
+:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#14202c;--mut:#5d6b79;--edge:#d5dce3;--lot:#343c45;--line:#ffc928;--blue:#0b5cad;--free:#8fe3b0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f141a;--card:#1a222b;--ink:#eaf0f5;--mut:#98a6b5;--edge:#2c3743;--lot:#252c34}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f141a;--card:#1a222b;--ink:#eaf0f5;--mut:#98a6b5;--edge:#2c3743;--lot:#252c34}
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:860px;margin:auto;padding:20px 16px}
-h1{font-size:1.7rem;margin:0}h2{font-size:1.1rem;margin:24px 0 8px}
-p{margin:4px 0 16px;color:var(--mut)}
-form,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,button{font:inherit;padding:10px 12px;border-radius:6px;border:2px solid var(--mut);background:var(--card);color:var(--ink)}
-button{cursor:pointer}
-.main{background:var(--blue);border-color:var(--blue);color:var(--on)}
-#plate{flex:1;min-width:180px;text-transform:uppercase;font-weight:700;letter-spacing:.08em}
-#msg{min-height:1.5em;margin:8px 0;color:var(--ink)}
-#lot{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0;background:var(--lot);padding:12px;border-radius:8px}
-.spot{height:84px;border:0;border-left:3px solid var(--line);border-right:3px solid var(--line);border-radius:0;background:none;color:#fff;margin:6px 0}
-.spot b{display:block;background:#fff;color:#111;border:2px solid #111;border-radius:4px;font-size:.85rem;padding:2px}
-.spot:disabled{opacity:.6;cursor:default}
-#out{background:var(--card);border:3px solid var(--blue);border-radius:8px;padding:12px;margin:12px 0}
-.wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bg);white-space:nowrap}
-#rate{width:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px}
+h1,h2,.num,.plate{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700}
+h1{font-size:2.2rem;line-height:1;margin:0}
+h2{font-size:1.5rem;margin:28px 0 10px}
+header{display:flex;align-items:center;gap:16px;background:var(--blue);color:#fff;padding:18px;border-radius:14px}
+.sign{font:700 2.6rem/1 'Barlow Condensed',sans-serif;border:4px solid #fff;border-radius:10px;padding:6px 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:14px}
+.num{display:block;font-size:2rem;line-height:1.1}
+.stat span:last-child{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:8px;padding:11px 14px}
+button{cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.plate-in{flex:1;min-width:190px;font:700 1.5rem 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.msg{min-height:1.5em;margin:8px 2px}
+.lot{display:grid;grid-template-columns:repeat(6,1fr);row-gap:38px;background:var(--lot);border-radius:14px;padding:18px 10px}
+.spot{height:126px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:none;border:0;border-left:3px solid var(--line);border-right:3px solid var(--line);border-radius:0;color:#fff;padding:4px}
+.spot:disabled{cursor:default}
+.free{color:var(--free);margin:auto}
+.car{width:46px;height:68px;border-radius:14px 14px 9px 9px;position:relative;background:#e4574c}
+.car::before,.car::after{content:"";position:absolute;left:7px;right:7px;background:#1c2b3a;border-radius:4px}
+.car::before{top:14px;height:15px}
+.car::after{bottom:9px;height:9px}
+.plate{display:block;background:#fff;color:#111;border:2px solid #111;border-radius:4px;padding:0 4px;font-size:.95rem;white-space:nowrap}
+.spot.found{background:rgba(255,201,40,.3)}
+.panel{border:3px solid var(--blue);margin-top:14px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--edge);border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--edge);white-space:nowrap}
+.rate{width:130px}
+@media (max-width:640px){.lot{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <main>
-<h1>Avtoturargoh nazorati</h1>
-<p id="stat"></p>
-<form id="f">
-<input id="plate" placeholder="01 A 123 BC" aria-label="Davlat raqami" maxlength="12" autocomplete="off">
-<button class="main">Mashinani kiritish</button>
+<header><div class="sign">P</div><h1>Avtoturargoh nazorati</h1></header>
+<div class="stats">
+<div class="stat"><span class="num" id="free"></span><span>boʻsh joy</span></div>
+<div class="stat"><span class="num" id="busy"></span><span>band joy</span></div>
+<div class="stat"><span class="num" id="sum"></span><span>bugungi tushum</span></div>
+</div>
+<form id="f" class="row">
+<input id="plate" class="plate-in" placeholder="01 A 123 BC" aria-label="Davlat raqami" maxlength="12" autocomplete="off">
+<button class="primary">Mashinani kiritish</button>
 </form>
-<div id="msg" role="status"></div>
-<div id="lot"></div>
-<div id="out" hidden></div>
+<div id="msg" class="msg" role="status"></div>
+<div class="row"><input id="find" placeholder="Raqam boʻyicha qidirish" aria-label="Qidirish"></div>
+<h2>Joylar</h2>
+<div id="lot" class="lot"></div>
+<div id="out" class="panel" hidden></div>
 <h2>Tarif</h2>
-<div class="bar"><input id="rate" type="number" min="0" step="500" aria-label="Soatlik tarif"> soʻm / soat (boshlangan soat toʻliq hisoblanadi)</div>
+<div class="row"><input id="rate" class="rate" type="number" min="0" step="500" aria-label="Soatlik tarif"><span>soʻm / soat (boshlangan soat toʻliq hisoblanadi)</span></div>
 <h2>Chiqib ketgan mashinalar</h2>
-<div class="wrap"><table><thead><tr><th>Raqam</th><th>Kirdi</th><th>Chiqdi</th><th>Toʻlov</th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Raqam</th><th>Kirdi</th><th>Chiqdi</th><th>Toʻlov</th></tr></thead><tbody id="hist"></tbody></table></div>
 </main>
 <script>
 const N=24,KEY='parking-v1',$=id=>document.getElementById(id);
@@ -56,12 +78,16 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const time=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const money=n=>n.toLocaleString('ru-RU')+' soʻm';
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const colors=['#e4574c','#3b8ee0','#e8edf1','#35b37e','#f08a24'];
 function draw(){
-  const busy=s.spots.filter(Boolean).length,today=new Date().toDateString();
-  const sum=s.hist.filter(h=>new Date(h.out).toDateString()===today).reduce((a,h)=>a+h.fee,0);
-  $('stat').textContent=`Boʻsh joylar: ${N-busy} / ${N}. Bugungi tushum: ${money(sum)}`;
-  $('lot').innerHTML=s.spots.map((c,i)=>`<button class="spot" data-i="${i}" ${c?'':'disabled'}>${i+1}-joy${c?`<b>${esc(c.plate)}</b>`:'<br>boʻsh'}</button>`).join('');
-  $('hist').innerHTML=s.hist.slice(0,30).map(h=>`<tr><td>${esc(h.plate)}</td><td>${time(h.in)}</td><td>${time(h.out)}</td><td>${money(h.fee)}</td></tr>`).join('')||'<tr><td colspan="4">Hali hech kim chiqmadi.</td></tr>';
+  const busy=s.spots.filter(Boolean).length,today=new Date().toDateString(),q=$('find').value.trim().toUpperCase();
+  $('free').textContent=N-busy;
+  $('busy').textContent=busy;
+  $('sum').textContent=money(s.hist.filter(h=>new Date(h.out).toDateString()===today).reduce((a,h)=>a+h.fee,0));
+  $('lot').innerHTML=s.spots.map((c,i)=>c
+    ?`<button class="spot ${q&&c.plate.includes(q)?'found':''}" data-i="${i}"><span>${i+1}</span><span class="car" style="background:${colors[i%5]}"></span><span class="plate">${esc(c.plate)}</span></button>`
+    :`<button class="spot" disabled><span>${i+1}</span><span class="free">boʻsh</span></button>`).join('');
+  $('hist').innerHTML=s.hist.slice(0,30).map(h=>`<tr><td><span class="plate" style="display:inline-block">${esc(h.plate)}</span></td><td>${time(h.in)}</td><td>${time(h.out)}</td><td>${money(h.fee)}</td></tr>`).join('')||'<tr><td colspan="4">Hali hech kim chiqmadi.</td></tr>';
   $('rate').value=s.rate;
 }
 $('f').onsubmit=e=>{
@@ -75,15 +101,15 @@ $('f').onsubmit=e=>{
   $('msg').textContent=m;
 };
 $('lot').onclick=e=>{
-  const b=e.target.closest('.spot');if(!b)return;
-  const i=+b.dataset.i,c=s.spots[i];if(!c)return;
-  const out=Date.now(),fee=Math.max(1,Math.ceil((out-c.in)/36e5))*s.rate,box=$('out');
+  const b=e.target.closest('[data-i]');if(!b)return;
+  const i=+b.dataset.i,c=s.spots[i],out=Date.now(),fee=Math.max(1,Math.ceil((out-c.in)/36e5))*s.rate,box=$('out');
   box.hidden=false;
-  box.innerHTML=`<p>${esc(c.plate)}, ${i+1}-joy. Kirgan vaqti: ${time(c.in)}. Toʻlov: <strong>${money(fee)}</strong></p><div class="bar"><button class="main" id="pay">Toʻlandi, chiqarish</button><button id="no">Bekor qilish</button></div>`;
+  box.innerHTML=`<p>${esc(c.plate)}, ${i+1}-joy. Kirgan vaqti: ${time(c.in)}. Toʻlov: <strong>${money(fee)}</strong></p><div class="row"><button class="primary" id="pay">Toʻlandi, chiqarish</button><button id="no">Bekor qilish</button></div>`;
   $('no').onclick=()=>box.hidden=true;
   $('pay').onclick=()=>{s.spots[i]=null;s.hist.unshift({plate:c.plate,in:c.in,out,fee});box.hidden=true;$('msg').textContent=`${c.plate} chiqarildi.`;save();draw()};
   box.scrollIntoView({block:'nearest'});
 };
+$('find').oninput=draw;
 $('rate').onchange=e=>{s.rate=Math.max(0,+e.target.value||0);$('out').hidden=true;save();draw()};
 draw();
 </script>
