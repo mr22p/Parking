@@ -1,7 +1,7 @@
 import io, os, secrets, sqlite3, time, math
 from datetime import datetime, timezone, timedelta
 from functools import wraps
-from flask import Flask, render_template, request, session, redirect, jsonify, g, send_file, abort
+from flask import Flask, make_response, send_from_directory, render_template, request, session, redirect, jsonify, g, send_file, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from openpyxl import Workbook
 
@@ -205,6 +205,24 @@ def export(period):
     wb.save(out)
     out.seek(0)
     return send_file(out, as_attachment=True, download_name=f"hisobot-{period}.xlsx")
+
+STATIC = os.path.join(BASE, "static")
+
+@app.route("/sw.js")
+def sw():
+    r = make_response(send_from_directory(STATIC, "sw.js", mimetype="application/javascript"))
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+@app.route("/manifest.webmanifest")
+def manifest():
+    return send_from_directory(STATIC, "manifest.webmanifest", mimetype="application/manifest+json")
+
+@app.route("/offline")
+def offline():
+    return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            "<title>Aloqa yo‘q</title><body style='font:18px system-ui;text-align:center;padding:20vh 20px'>"
+            "<h1>Internet yo‘q</h1><p>Aloqa tiklangach, sahifani yangilang.</p>")
 
 if __name__ == "__main__":
     app.run()

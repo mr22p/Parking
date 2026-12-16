@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b5cad"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turargoh"><link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/icons/icon-192.png">
 <title>Avtoturargoh nazorati</title>
 <meta name="claude:search" content="Avtoturargoh nazorati ilovasi (parking management). Mashinani kiritish, joylar xaritasida kuzatish va qidirish, chiqishda toʻlovni hisoblash. Asfalt maydoncha koʻrinishidagi dizayn.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -66,11 +67,68 @@ header h1{flex:1}
 @media (max-width:760px){ .app{display:block} nav{flex-direction:row;overflow-x:auto;position:static;padding:10px 16px 0} }
 body[data-role=guard] .admin{display:none}
 a{color:inherit}
+
+/* fon va yangi koʻrinish */
+:root{--glass:rgba(255,255,255,.78);--glow:rgba(11,92,173,.18);--grid:rgba(11,92,173,.07)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]){--glass:rgba(26,34,43,.72);--glow:rgba(61,130,214,.28);--grid:rgba(255,201,40,.06)} }
+:root[data-theme=dark]{--glass:rgba(26,34,43,.72);--glow:rgba(61,130,214,.28);--grid:rgba(255,201,40,.06)}
+body{background:
+  radial-gradient(900px 500px at 85% -10%,var(--glow),transparent 70%),
+  radial-gradient(700px 500px at -10% 110%,var(--glow),transparent 70%),
+  repeating-linear-gradient(90deg,transparent 0 118px,var(--grid) 118px 122px),
+  var(--bg);
+  background-attachment:fixed}
+.stat,.panel,.scroll{background:var(--glass);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+header{background:linear-gradient(120deg,#0b5cad,#1b7fe0 60%,#0b5cad);box-shadow:0 10px 28px rgba(11,92,173,.4);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#ffc928 0 36px,transparent 36px 64px)}
+.stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.lot{background:linear-gradient(180deg,#3d4752,#2b333b);box-shadow:inset 0 0 40px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.25)}
+nav a.on{box-shadow:0 4px 14px rgba(11,92,173,.45)}
+
+/* fon v2 */
+:root{--b1:rgba(11,92,173,.25);--b2:rgba(0,170,160,.20);--b3:rgba(255,201,40,.25);--dot:rgba(20,32,44,.13);--wm:rgba(11,92,173,.06)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]){--b1:rgba(30,100,220,.45);--b2:rgba(0,170,160,.28);--b3:rgba(130,70,230,.32);--dot:rgba(255,255,255,.08);--wm:rgba(255,255,255,.035)} }
+:root[data-theme=dark]{--b1:rgba(30,100,220,.45);--b2:rgba(0,170,160,.28);--b3:rgba(130,70,230,.32);--dot:rgba(255,255,255,.08);--wm:rgba(255,255,255,.035)}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 20% 25%,var(--b1),transparent 70%),radial-gradient(35% 40% at 80% 20%,var(--b2),transparent 70%),radial-gradient(45% 40% at 70% 85%,var(--b3),transparent 70%);animation:drift 28s ease-in-out infinite alternate}
+body::after{content:"P";position:fixed;right:3%;bottom:-8%;z-index:-1;pointer-events:none;font:700 46vw/1 'Barlow Condensed',sans-serif;color:var(--wm);background:radial-gradient(var(--dot) 1.2px,transparent 1.6px) 0 0/24px 24px}
+@keyframes drift{to{transform:translate(4%,3%) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){ body::before{animation:none} }
+
+/* ilova koʻrinishi */
+html{-webkit-tap-highlight-color:transparent}
+input,button{touch-action:manipulation}
+nav a{display:flex;align-items:center;gap:12px}
+nav svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button,nav a{transition:transform .12s,box-shadow .2s,background .2s}
+button:active,nav a:active{transform:scale(.96)}
+#out:not([hidden]){position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);background:var(--card);box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 20px 50px rgba(0,0,0,.4);animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%)}}
+#toasts{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:24px;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}
+.toast{background:#17212b;color:#fff;padding:12px 16px;border-radius:12px;border-left:6px solid #3d82d6;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:up .25s ease-out}
+.toast.ok{border-color:#35b37e}.toast.err{border-color:#e4574c}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.msg{display:none}
+@media (max-width:760px){
+  header{border-radius:0 0 18px 18px;margin:0 -16px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+  .app{padding-bottom:84px}
+  nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;flex-direction:row;justify-content:space-around;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--glass);backdrop-filter:blur(14px);border-top:1px solid var(--edge);overflow:visible}
+  nav a{flex:1;flex-direction:column;gap:2px;font-size:.72rem;padding:6px 2px;text-align:center}
+  nav a.on{background:none;color:var(--blue);box-shadow:none}
+  #out:not([hidden]){top:auto;bottom:0;left:0;width:100%;transform:none;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:sheet .25s ease-out}
+  @keyframes sheet{from{transform:translateY(100%)}}
+  #toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+.btn{background:var(--blue);color:#fff;text-decoration:none;font-weight:600;padding:11px 14px;border-radius:8px}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{padding:10px}.num{font-size:1.4rem}.stat span:last-child{font-size:.8rem}
+}
 </style>
 </head>
 <body data-role="{{ role }}">
 <div class="app">
-<nav id="nav"><a href="#joylar">Joylar</a><a href="#tarix">Tarix</a><a href="#statistika">Statistika</a><a href="#sozlamalar">Sozlamalar</a><a href="/logout">Chiqish</a></nav>
+<nav id="nav"><a href="#joylar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Joylar</span></a><a href="#tarix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Tarix</span></a><a href="#statistika"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistika</span></a><a href="#sozlamalar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Sozlamalar</span></a><a href="/logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Chiqish</span></a></nav>
 <main>
 <header><div class="sign">P</div><h1>Avtoturargoh nazorati</h1></header>
 <section id="p-joylar">
@@ -91,7 +149,7 @@ a{color:inherit}
 </section>
 <section id="p-sozlamalar">
 <h2>Ko‘rinish</h2>
-<div class="row"><button id="light">Kunduzgi rejim</button><button id="dark">Tungi rejim</button></div>
+<div class="row"><button id="light">Kunduzgi rejim</button><button id="dark">Tungi rejim</button><button id="install" class="primary" hidden>Ilovani telefonga o‘rnatish</button></div>
 <div class="admin">
 <h2>Tarif</h2>
 <div class="row"><label>Kunduzi, soatiga <input id="day" class="rate" type="number" min="0"></label><label>Tunda (22:00–06:00) <input id="night" class="rate" type="number" min="0"></label><label>Bepul daqiqa <input id="freemin" class="rate" type="number" min="0"></label><button class="primary" id="savetar">Tarifni saqlash</button></div>
@@ -112,6 +170,7 @@ a{color:inherit}
 <div class="panel"><div id="ring" class="ring"><span id="pct"></span></div></div>
 </section>
 </main>
+<div id="toasts" aria-live="polite"></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -125,9 +184,9 @@ async function api(url,body){
     const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
     if(r.redirected){location.href='/login';return}
     const d=await r.json();
-    if(d.msg)$('msg').textContent=d.msg;
+    if(d.msg){$('msg').textContent=d.msg;toast(d.msg,r.ok?'ok':'err')}
     return r.ok?d:undefined;
-  }catch(e){$('msg').textContent='Server bilan aloqa yo‘q.'}
+  }catch(e){toast('Server bilan aloqa yo‘q.','err')}
 }
 async function load(){
   const d=await api('/api/state');
@@ -175,21 +234,21 @@ $('lot').onclick=e=>{
     $('pay').disabled=true;
     const d=await api('/api/out',{id:c.id});
     if(!d){box.hidden=true;return load()}
-    box.innerHTML=`<a href="/receipt/${d.id}" target="_blank">Chekni ochish</a>`;
+    box.innerHTML=`<p><strong>To‘landi ✓</strong></p><div class="row"><a class="btn" href="/receipt/${d.id}" target="_blank">Chekni ochish</a><button id="close">Yopish</button></div>`;$('close').onclick=()=>box.hidden=true;
     b.classList.add('leave');setTimeout(load,500);
   };
-  box.scrollIntoView({block:'nearest'});
+  
 };
 $('find').oninput=()=>S&&draw();
 ['day','night','freemin'].forEach(id=>$(id).oninput=()=>$(id).dataset.dirty=1);
 $('savetar').onclick=async()=>{
   if(await api('/api/settings',{day:$('day').value,night:$('night').value,free:$('freemin').value})){
     ['day','night','freemin'].forEach(id=>delete $(id).dataset.dirty);load()}
-  alert($('msg').textContent);
+  
 };
 $('savesub').onclick=async()=>{
   if(await api('/api/subs',{plate:$('subplate').value,until:$('subuntil').value}))load();
-  alert($('msg').textContent);
+  
 };
 function route(){
   const names=['joylar','tarix','statistika','sozlamalar'];
@@ -204,6 +263,22 @@ $('dark').onclick=()=>theme('dark');
 addEventListener('hashchange',route);
 setInterval(tick,1000);
 setInterval(load,5000);
+function toast(m,k){
+  const t=document.createElement('div');t.className='toast '+(k||'');t.textContent=m;$('toasts').append(t);
+  if(k==='ok'&&navigator.vibrate)navigator.vibrate(30);
+  setTimeout(()=>t.remove(),3500);
+}
+document.addEventListener('click',e=>{const o=$('out');if(!o.hidden&&!o.contains(e.target)&&!e.target.closest('[data-i]'))o.hidden=true});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('out').hidden=true;
+  if(e.key==='/'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();location.hash='#joylar';$('find').focus()}
+});
+addEventListener('online',()=>toast('Aloqa tiklandi.','ok'));
+addEventListener('offline',()=>toast('Internet yo‘q.','err'));
+let ev;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;$('install').hidden=true}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 route();load();
 </script>
 </body>
